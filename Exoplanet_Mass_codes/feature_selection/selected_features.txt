@@ -1,0 +1,7 @@
+pl_rade
+sy_pnum
+sy_kmag
+st_age
+pl_nespec
+pl_ntranspec
+st_nspec

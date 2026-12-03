@@ -1,0 +1,6 @@
+teq_phys
+st_teff
+pl_rade
+sy_vmag
+elat
+st_nrvc

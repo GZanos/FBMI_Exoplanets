@@ -463,9 +463,7 @@ predictions <- predictions[
   drop = FALSE
 ]
 
-# 4. Define the same error metrics as benchmark_metrics_v3
-robust_rmse_trim <- 0.10
-
+# 4. Define the error metrics
 compute_metrics <- function(pred, actual, sd_actual) {
   
   pred <- suppressWarnings(as.numeric(pred))
@@ -477,9 +475,7 @@ compute_metrics <- function(pred, actual, sd_actual) {
   result <- data.frame(
     n = n,
     MAE = NA_real_,
-    MdAE = NA_real_,
     RMSE = NA_real_,
-    Robust_RMSE = NA_real_,
     RMSLRE = NA_real_,
     NRMSE = NA_real_
   )
@@ -491,22 +487,10 @@ compute_metrics <- function(pred, actual, sd_actual) {
   rmse <- sqrt(mean(se))
   
   result$MAE <- mean(abs(e))
-  result$MdAE <- median(abs(e))
   result$RMSE <- rmse
   
   if (is.finite(sd_actual) && sd_actual > 0) {
     result$NRMSE <- rmse / sd_actual
-  }
-  
-  # Robust RMSE: trim bottom and top 10% of squared errors
-  if (n >= 3) {
-    q_lo <- quantile(se, probs = robust_rmse_trim)
-    q_hi <- quantile(se, probs = 1 - robust_rmse_trim)
-    keep <- se >= q_lo & se <= q_hi
-    
-    if (any(keep)) {
-      result$Robust_RMSE <- sqrt(mean(se[keep]))
-    }
   }
   
   # RMSLRE: only strictly positive actual/predicted pairs
@@ -531,10 +515,7 @@ metrics <- do.call(rbind, lapply(method_cols, function(method) {
 
 rownames(metrics) <- NULL
 
-metric_cols <- c(
-  "MAE", "MdAE", "RMSE",
-  "Robust_RMSE", "RMSLRE", "NRMSE"
-)
+metric_cols <- c("MAE", "RMSE", "RMSLRE", "NRMSE")
 
 # 6. Compare FBMI against benchmark methods
 fbmi_row <- metrics[metrics$method == "fbmi", , drop = FALSE]
